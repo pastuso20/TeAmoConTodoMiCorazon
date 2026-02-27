@@ -13,6 +13,7 @@ export default function Hero() {
       origin: { y: 0.6 },
       colors: ['#db2777', '#fbbf24', '#06b6d4'] // Pink-600, Amber-400, Cyan-500
     });
+    window.dispatchEvent(new Event('activate-sound'));
   };
 
   return (

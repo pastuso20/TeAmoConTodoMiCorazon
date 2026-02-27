@@ -14,6 +14,8 @@ export default function MusicPlayer() {
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.volume = 0.5;
+      audioRef.current.muted = true;
+      audioRef.current.load();
       // Try to autoplay muted
       audioRef.current.play().then(() => {
         setIsPlaying(true);
@@ -25,22 +27,22 @@ export default function MusicPlayer() {
   }, []);
 
   useEffect(() => {
-    const unmuteOnFirstInteraction = () => {
+    const unmuteAndPlay = () => {
       const audio = audioRef.current;
       if (!audio) return;
       audio.muted = false;
       setIsMuted(false);
-      if (audio.paused) {
-        audio.play().then(() => setIsPlaying(true)).catch(() => {});
-      }
-      window.removeEventListener('click', unmuteOnFirstInteraction);
-      window.removeEventListener('touchstart', unmuteOnFirstInteraction);
+      audio.play().then(() => setIsPlaying(true)).catch(() => {});
+      cleanup();
     };
-    window.addEventListener('click', unmuteOnFirstInteraction, { once: true } as any);
-    window.addEventListener('touchstart', unmuteOnFirstInteraction, { once: true } as any);
+
+    const events = ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown', 'scroll', 'activate-sound'];
+    const cleanup = () => {
+      events.forEach(evt => window.removeEventListener(evt as any, unmuteAndPlay));
+    };
+    events.forEach(evt => window.addEventListener(evt as any, unmuteAndPlay, { once: true } as any));
     return () => {
-      window.removeEventListener('click', unmuteOnFirstInteraction);
-      window.removeEventListener('touchstart', unmuteOnFirstInteraction);
+      cleanup();
     };
   }, []);
 
